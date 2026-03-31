@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Addiction Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="80" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="50" cy="50" r="0.5" fill="rgba(255,255,255,0.1)"/></svg>');
+            pointer-events: none;
+            z-index: -1;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            animation: fadeInUp 1s ease-out;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .header {
+            text-align: center;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.9), rgba(118, 75, 162, 0.9));
+            color: white;
+            padding: 40px 20px;
+            border-radius: 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="0.5" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="0.5" fill="rgba(255,255,255,0.1)"/><circle cx="50" cy="50" r="0.3" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+        .header h1 {
+            font-size: 3.2em;
+            margin-bottom: 15px;
+            font-weight: 700;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+            position: relative;
+            z-index: 1;
+            letter-spacing: -1px;
+        }
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+            font-weight: 300;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        .stat-card:hover::before {
+            left: 100%;
+        }
+        .stat-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+        }
+        .stat-card i {
+            font-size: 2.5em;
+            color: #667eea;
+            margin-bottom: 15px;
+            display: block;
+        }
+        .stat-card h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+            font-weight: 500;
+        }
+        .stat-card p {
+            font-size: 2.8em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .stat-card ul {
+            list-style: none;
+            text-align: left;
+            margin-top: 15px;
+        }
+        .stat-card li {
+            margin: 8px 0;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .stat-card li:last-child {
+            border-bottom: none;
+        }
+        .chart-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            margin-bottom: 0px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .chart-container:hover {
+            transform: translateY(-5px);
+        }
+        .chart-container h3 {
+            color: #667eea;
+            margin-bottom: 25px;
+            font-size: 1.6em;
+            font-weight: 600;
+        }
+        .chart-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease;
+        }
+        .chart-container img:hover {
+            transform: scale(1.05);
+        }
+        .prediction-section {
+            margin-bottom: 50px;
+        }
+        .prediction-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        .prediction-card:hover {
+            transform: translateY(-5px);
+        }
+        .prediction-card h3 {
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 1.8em;
+            font-weight: 600;
+        }
+        .prediction-form {
+            margin-bottom: 30px;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            text-align: left;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #667eea;
+            font-weight: 500;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid rgba(102, 126, 234, 0.2);
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        .predict-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        .predict-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        .prediction-result {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+            border-left: 5px solid #667eea;
+        }
+        .prediction-result h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        .cluster-badge {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1.2em;
+        }
+        .cluster-description {
+            color: #333;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            color: white;
+            opacity: 0.8;
+            font-size: 1.1em;
+        }
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5em;
+            }
+            .header p {
+                font-size: 1.1em;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .stat-card p {
+                font-size: 2.2em;
+            }
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            .chart-container h3 {
+                font-size: 1.4em;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .prediction-card {
+                padding: 25px;
+            }
+            .prediction-card h3 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-mobile-alt"></i> Mobile Addiction Tracker</h1>
+            <p>Analyzing mobile usage patterns to understand addiction behaviors</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <h3>Total Users</h3>
+                <p>{{ total_users }}</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-birthday-cake"></i>
+                <h3>Average Age</h3>
+                <p>{{ avg_age }} years</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-clock"></i>
+                <h3>Avg Daily Screen Time</h3>
+                <p>{{ avg_screen_time }} hours</p>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-app-store-ios"></i>
+                <h3>Avg App Usage</h3>
+                <p>{{ avg_app_usage }} hours</p>
+            </div>
+        </div>
+
+        <div class="prediction-section">
+            <div class="prediction-card">
+                <h3><i class="fas fa-brain"></i> Predict Your Usage</h3>
+                <form method="POST" class="prediction-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="total_usage"><i class="fas fa-mobile-alt"></i> Total App Usage (hours)</label>
+                            <input type="number" id="total_usage" name="total_usage" step="0.1" min="0" max="12" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="screen_time"><i class="fas fa-clock"></i> Daily Screen Time (hours)</label>
+                            <input type="number" id="screen_time" name="screen_time" step="0.1" min="0" max="24" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="social_media"><i class="fab fa-facebook"></i> Social Media Usage (hours)</label>
+                            <input type="number" id="social_media" name="social_media" step="0.1" min="0" max="5" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="productivity"><i class="fas fa-briefcase"></i> Productivity Apps (hours)</label>
+                            <input type="number" id="productivity" name="productivity" step="0.1" min="0" max="5" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="gaming"><i class="fas fa-gamepad"></i> Gaming Apps (hours)</label>
+                            <input type="number" id="gaming" name="gaming" step="0.1" min="0" max="5" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="predict-btn"><i class="fas fa-search"></i> Predict</button>
+                </form>
+                {% if prediction is not none %}
+                <div class="prediction-result">
+                    <h4><i class="fas fa-chart-line"></i> Your Predicted Cluster: <span class="cluster-badge">{{ prediction }}</span></h4>
+                    <p class="cluster-description">
+                        {% if prediction == 0 %}
+                        <i class="fas fa-user-clock"></i> Moderate Usage Pattern - Balanced mobile usage with moderate screen time.
+                        {% elif prediction == 1 %}
+                        <i class="fas fa-user-shield"></i> Low Usage Pattern - Minimal mobile engagement, healthy usage habits.
+                        {% else %}
+                        <i class="fas fa-user-times"></i> High Usage Pattern - High screen time, potential addiction risk.
+                        {% endif %}
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-venus-mars"></i>
+                <h3>Gender Distribution</h3>
+                <ul>
+                    {% for gender, count in gender_dist.items() %}
+                    <li>{{ gender }} <span>{{ count }}</span></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-map-marker-alt"></i>
+                <h3>Top Locations by Usage</h3>
+                <ol>
+                    {% for location, usage in top_locations.items() %}
+                    <li>{{ location }} <span>{{ "%.2f"|format(usage) }} hours</span></li>
+                    {% endfor %}
+                </ol>
+            </div>
+            {% if clustered_data %}
+            <div class="stat-card">
+                <i class="fas fa-layer-group"></i>
+                <h3>User Clusters</h3>
+                <ul>
+                    {% for cluster, count in clustered_data.items() %}
+                    <li>Cluster {{ cluster }} <span>{{ count }} users</span></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-container">
+                <h3><i class="fas fa-chart-bar"></i> Usage by Age and Gender</h3>
+                <img src="{{ url_for('static_files', filename='usage_by_age_gender.png') }}" alt="Usage by Age and Gender">
+            </div>
+
+            <div class="chart-container">
+                <h3><i class="fas fa-chart-pie"></i> Screen Time Distribution</h3>
+                <img src="{{ url_for('static_files', filename='screen_time_distribution.png') }}" alt="Screen Time Distribution">
+            </div>
+
+            <div class="chart-container">
+                <h3><i class="fas fa-project-diagram"></i> User Clusters</h3>
+                <img src="{{ url_for('static_files', filename='user_clusters.png') }}" alt="User Clusters">
+            </div>
+
+            <div class="chart-container">
+                <h3><i class="fas fa-globe-americas"></i> Usage by Location</h3>
+                <img src="{{ url_for('static_files', filename='usage_by_location.png') }}" alt="Usage by Location">
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><i class="fas fa-heart"></i> Mobile Addiction Tracker - Data-driven insights for healthier mobile usage habits</p>
+        </div>
+    </div>
+</body>
+</html>
